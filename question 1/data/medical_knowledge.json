@@ -1,0 +1,150 @@
+{
+  "domaine": "medecine_generale",
+  "symptomes": [
+    "fievre",
+    "toux",
+    "toux_seche",
+    "nez_bouche",
+    "nez_qui_coule",
+    "mal_de_gorge",
+    "courbatures",
+    "fatigue",
+    "maux_de_tete",
+    "douleur_sinus",
+    "douleur_oreille",
+    "douleur_thoracique",
+    "essoufflement",
+    "nausees",
+    "vomissements",
+    "diarrhee",
+    "douleur_abdominale",
+    "brulures_urinaires",
+    "envies_frequentes_uriner",
+    "eternuements",
+    "yeux_qui_piquent"
+  ],
+  "maladies": [
+    {
+      "id": "rhume",
+      "nom": "Rhume",
+      "symptomes": ["nez_qui_coule", "nez_bouche", "eternuements", "toux", "fatigue"]
+    },
+    {
+      "id": "grippe",
+      "nom": "Grippe",
+      "symptomes": ["fievre", "toux_seche", "courbatures", "fatigue", "maux_de_tete"]
+    },
+    {
+      "id": "angine",
+      "nom": "Angine",
+      "symptomes": ["mal_de_gorge", "fievre", "maux_de_tete"]
+    },
+    {
+      "id": "bronchite",
+      "nom": "Bronchite",
+      "symptomes": ["toux", "fievre", "fatigue", "douleur_thoracique"]
+    },
+    {
+      "id": "sinusite",
+      "nom": "Sinusite",
+      "symptomes": ["nez_bouche", "douleur_sinus", "maux_de_tete", "fievre"]
+    },
+    {
+      "id": "otite",
+      "nom": "Otite",
+      "symptomes": ["douleur_oreille", "fievre"]
+    },
+    {
+      "id": "gastro_enterite",
+      "nom": "Gastro-enterite",
+      "symptomes": ["nausees", "vomissements", "diarrhee", "douleur_abdominale", "fievre"]
+    },
+    {
+      "id": "infection_urinaire",
+      "nom": "Infection urinaire",
+      "symptomes": ["brulures_urinaires", "envies_frequentes_uriner", "douleur_abdominale"]
+    },
+    {
+      "id": "allergie",
+      "nom": "Allergie",
+      "symptomes": ["eternuements", "nez_qui_coule", "yeux_qui_piquent", "nez_bouche"]
+    }
+  ],
+  "regles": [
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "nez_qui_coule"},
+        {"patient": "$patient", "type": "symptome", "valeur": "nez_bouche"},
+        {"patient": "$patient", "type": "symptome", "valeur": "eternuements"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "rhume"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "fievre"},
+        {"patient": "$patient", "type": "symptome", "valeur": "toux_seche"},
+        {"patient": "$patient", "type": "symptome", "valeur": "courbatures"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "grippe"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "mal_de_gorge"},
+        {"patient": "$patient", "type": "symptome", "valeur": "fievre"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "angine"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "toux"},
+        {"patient": "$patient", "type": "symptome", "valeur": "fievre"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "bronchite"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "nez_bouche"},
+        {"patient": "$patient", "type": "symptome", "valeur": "douleur_sinus"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "sinusite"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "douleur_oreille"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "otite"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "vomissements"},
+        {"patient": "$patient", "type": "symptome", "valeur": "diarrhee"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "gastro_enterite"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "brulures_urinaires"},
+        {"patient": "$patient", "type": "symptome", "valeur": "envies_frequentes_uriner"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "infection_urinaire"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "eternuements"},
+        {"patient": "$patient", "type": "symptome", "valeur": "nez_qui_coule"},
+        {"patient": "$patient", "type": "symptome", "valeur": "yeux_qui_piquent"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "allergie"}
+    }
+  ],
+  "regles_profil": [
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "fievre"},
+        {"patient": "$patient", "type": "temperature", "valeur": {"minimum": 38.5}}
+      ],
+      "alors": {"patient": "$patient", "type": "alerte", "valeur": "fievre_importante"}
+    }
+  ],
+  "urgence": ["essoufflement", "douleur_thoracique"]
+}

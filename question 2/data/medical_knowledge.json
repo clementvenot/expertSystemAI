@@ -1,5 +1,6 @@
 {
   "domaine": "medecine_generale",
+  "avertissement": "Base pedagogique simplifiee : ces regles donnent des pistes possibles et ne constituent pas un diagnostic medical.",
   "symptomes": [
     "fievre",
     "toux",
@@ -21,7 +22,36 @@
     "brulures_urinaires",
     "envies_frequentes_uriner",
     "eternuements",
-    "yeux_qui_piquent"
+    "yeux_qui_piquent",
+    "douleur_pulsatile",
+    "sensibilite_lumiere",
+    "sensibilite_bruit",
+    "douleur_unilaterale",
+    "soif_intense",
+    "bouche_seche",
+    "urines_rares",
+    "etourdissements",
+    "brulures_estomac",
+    "regurgitations_acides",
+    "aggravation_apres_repas",
+    "toux_nocturne",
+    "yeux_rouges",
+    "ecoulement_oculaire",
+    "larmoiement",
+    "demangeaisons_oculaires",
+    "constipation",
+    "selles_dures",
+    "efforts_selles",
+    "ballonnements",
+    "eruption_cutanee",
+    "demangeaisons_cutanees",
+    "rougeur_cutanee",
+    "contact_irritant",
+    "douleur_lombaire",
+    "raideur_lombaire",
+    "douleur_au_mouvement",
+    "enrouement",
+    "extinction_voix"
   ],
   "maladies": [
     {
@@ -68,6 +98,46 @@
       "id": "allergie",
       "nom": "Allergie",
       "symptomes": ["eternuements", "nez_qui_coule", "yeux_qui_piquent", "nez_bouche"]
+    },
+    {
+      "id": "migraine",
+      "nom": "Migraine possible",
+      "symptomes": ["douleur_pulsatile", "maux_de_tete", "sensibilite_lumiere", "nausees"]
+    },
+    {
+      "id": "deshydratation",
+      "nom": "Signes compatibles avec une deshydratation",
+      "symptomes": ["soif_intense", "bouche_seche", "urines_rares", "etourdissements"]
+    },
+    {
+      "id": "reflux_gastro_oesophagien",
+      "nom": "Reflux gastro-oesophagien possible",
+      "symptomes": ["brulures_estomac", "regurgitations_acides", "aggravation_apres_repas"]
+    },
+    {
+      "id": "conjonctivite",
+      "nom": "Conjonctivite possible",
+      "symptomes": ["yeux_rouges", "ecoulement_oculaire", "larmoiement"]
+    },
+    {
+      "id": "constipation",
+      "nom": "Constipation possible",
+      "symptomes": ["constipation", "selles_dures", "efforts_selles", "ballonnements"]
+    },
+    {
+      "id": "dermatite_contact",
+      "nom": "Dermatite de contact possible",
+      "symptomes": ["eruption_cutanee", "demangeaisons_cutanees", "rougeur_cutanee", "contact_irritant"]
+    },
+    {
+      "id": "lombalgie",
+      "nom": "Lombalgie possible",
+      "symptomes": ["douleur_lombaire", "raideur_lombaire", "douleur_au_mouvement"]
+    },
+    {
+      "id": "laryngite",
+      "nom": "Laryngite possible",
+      "symptomes": ["enrouement", "extinction_voix", "toux_seche", "mal_de_gorge"]
     }
   ],
   "regles": [
@@ -135,6 +205,134 @@
         {"patient": "$patient", "type": "symptome", "valeur": "yeux_qui_piquent"}
       ],
       "alors": {"patient": "$patient", "type": "maladie", "valeur": "allergie"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "maux_de_tete"},
+        {"patient": "$patient", "type": "symptome", "valeur": "nausees"},
+        {"patient": "$patient", "type": "symptome", "valeur": "sensibilite_lumiere"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "migraine"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "douleur_pulsatile"},
+        {"patient": "$patient", "type": "symptome", "valeur": "douleur_unilaterale"},
+        {"patient": "$patient", "type": "symptome", "valeur": "sensibilite_lumiere"},
+        {"patient": "$patient", "type": "symptome", "valeur": "sensibilite_bruit"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "migraine"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "soif_intense"},
+        {"patient": "$patient", "type": "symptome", "valeur": "bouche_seche"},
+        {"patient": "$patient", "type": "symptome", "valeur": "etourdissements"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "deshydratation"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "soif_intense"},
+        {"patient": "$patient", "type": "symptome", "valeur": "bouche_seche"},
+        {"patient": "$patient", "type": "symptome", "valeur": "urines_rares"},
+        {"patient": "$patient", "type": "symptome", "valeur": "etourdissements"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "deshydratation"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "brulures_estomac"},
+        {"patient": "$patient", "type": "symptome", "valeur": "regurgitations_acides"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "reflux_gastro_oesophagien"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "brulures_estomac"},
+        {"patient": "$patient", "type": "symptome", "valeur": "regurgitations_acides"},
+        {"patient": "$patient", "type": "symptome", "valeur": "aggravation_apres_repas"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "reflux_gastro_oesophagien"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "yeux_rouges"},
+        {"patient": "$patient", "type": "symptome", "valeur": "ecoulement_oculaire"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "conjonctivite"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "yeux_rouges"},
+        {"patient": "$patient", "type": "symptome", "valeur": "ecoulement_oculaire"},
+        {"patient": "$patient", "type": "symptome", "valeur": "larmoiement"},
+        {"patient": "$patient", "type": "symptome", "valeur": "demangeaisons_oculaires"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "conjonctivite"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "constipation"},
+        {"patient": "$patient", "type": "symptome", "valeur": "selles_dures"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "constipation"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "constipation"},
+        {"patient": "$patient", "type": "symptome", "valeur": "selles_dures"},
+        {"patient": "$patient", "type": "symptome", "valeur": "efforts_selles"},
+        {"patient": "$patient", "type": "symptome", "valeur": "ballonnements"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "constipation"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "eruption_cutanee"},
+        {"patient": "$patient", "type": "symptome", "valeur": "demangeaisons_cutanees"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "dermatite_contact"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "eruption_cutanee"},
+        {"patient": "$patient", "type": "symptome", "valeur": "demangeaisons_cutanees"},
+        {"patient": "$patient", "type": "symptome", "valeur": "rougeur_cutanee"},
+        {"patient": "$patient", "type": "symptome", "valeur": "contact_irritant"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "dermatite_contact"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "douleur_lombaire"},
+        {"patient": "$patient", "type": "symptome", "valeur": "raideur_lombaire"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "lombalgie"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "douleur_lombaire"},
+        {"patient": "$patient", "type": "symptome", "valeur": "raideur_lombaire"},
+        {"patient": "$patient", "type": "symptome", "valeur": "douleur_au_mouvement"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "lombalgie"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "enrouement"},
+        {"patient": "$patient", "type": "symptome", "valeur": "mal_de_gorge"},
+        {"patient": "$patient", "type": "symptome", "valeur": "toux_seche"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "laryngite"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "enrouement"},
+        {"patient": "$patient", "type": "symptome", "valeur": "extinction_voix"},
+        {"patient": "$patient", "type": "symptome", "valeur": "mal_de_gorge"}
+      ],
+      "alors": {"patient": "$patient", "type": "maladie", "valeur": "laryngite"}
     }
   ],
   "regles_profil": [
@@ -144,6 +342,29 @@
         {"patient": "$patient", "type": "temperature", "valeur": {"minimum": 38.5}}
       ],
       "alors": {"patient": "$patient", "type": "alerte", "valeur": "fievre_importante"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "fievre"},
+        {"patient": "$patient", "type": "temperature", "valeur": {"minimum": 39.5}}
+      ],
+      "alors": {"patient": "$patient", "type": "alerte", "valeur": "temperature_tres_elevee"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "fievre"},
+        {"patient": "$patient", "type": "temperature", "valeur": {"minimum": 38.0}},
+        {"patient": "$patient", "type": "duree", "valeur": {"minimum": 7}}
+      ],
+      "alors": {"patient": "$patient", "type": "alerte", "valeur": "fievre_persistante"}
+    },
+    {
+      "si": [
+        {"patient": "$patient", "type": "symptome", "valeur": "fievre"},
+        {"patient": "$patient", "type": "age", "valeur": {"minimum": 65}},
+        {"patient": "$patient", "type": "temperature", "valeur": {"minimum": 38.0}}
+      ],
+      "alors": {"patient": "$patient", "type": "alerte", "valeur": "fievre_profil_age"}
     }
   ],
   "urgence": ["essoufflement", "douleur_thoracique"]

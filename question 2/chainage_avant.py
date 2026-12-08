@@ -1,7 +1,6 @@
 """Moteur de chaînage avant en largeur."""
 
 import json
-from collections import deque
 from pathlib import Path
 
 
@@ -39,40 +38,86 @@ def correspond(fait, condition, variables):
     return True
 
 
-def chainage_avant(faits, regles):
-    # La file contient les faits à examiner, niveau par niveau.
-    faits = {tuple(sorted(fait.items())) for fait in faits}
-    file = deque(faits)
+def trouver_candidat(regle, faits_ordonnes):
+    variables = {}
+    faits_premisses = []
+    faits_recents = sorted(
+        faits_ordonnes,
+        key=faits_ordonnes.get,
+        reverse=True,
+    )
 
-    while file:
-        fait = dict(file.popleft())
+    for condition in regle["si"]:
+        fait_trouve = None
+        for fait_tuple in faits_recents:
+            fait = dict(fait_tuple)
+            if correspond(fait, condition, variables):
+                for cle, valeur in condition.items():
+                    if isinstance(valeur, str) and valeur.startswith("$"):
+                        variables[valeur] = fait[cle]
+                fait_trouve = fait_tuple
+                break
 
-        for regle in regles:
-            variables = {}
-            conditions_remplies = True
+        if fait_trouve is None:
+            return None
+        faits_premisses.append(fait_trouve)
 
-            for condition in regle["si"]:
-                condition_trouvee = False
-                for fait_connu_tuple in faits:
-                    fait_connu = dict(fait_connu_tuple)
-                    if correspond(fait_connu, condition, variables):
-                        for cle, valeur in condition.items():
-                            if isinstance(valeur, str) and valeur.startswith("$"):
-                                variables[valeur] = fait_connu[cle]
-                        condition_trouvee = True
-                        break
-                if not condition_trouvee:
-                    conditions_remplies = False
-                    break
+    conclusion = remplacer_variables(regle["alors"], variables)
+    return faits_premisses, conclusion
 
-            if conditions_remplies:
-                conclusion = remplacer_variables(regle["alors"], variables)
-                conclusion_tuple = tuple(sorted(conclusion.items()))
-                if conclusion_tuple not in faits:
-                    faits.add(conclusion_tuple)
-                    file.append(conclusion_tuple)
 
-    return [dict(fait) for fait in faits]
+def chainage_avant(faits, regles, critere="plus_de_premisses"):
+    criteres_valides = {"plus_de_premisses", "faits_plus_recents"}
+    if critere not in criteres_valides:
+        raise ValueError(f"Critere de conflit inconnu : {critere}")
+
+    faits_ordonnes = {}
+    for fait in faits:
+        fait_tuple = tuple(sorted(fait.items()))
+        if fait_tuple not in faits_ordonnes:
+            faits_ordonnes[fait_tuple] = len(faits_ordonnes)
+
+    while True:
+        conflit = []
+
+        for ordre_regle, regle in enumerate(regles):
+            resultat = trouver_candidat(regle, faits_ordonnes)
+            if resultat is None:
+                continue
+
+            faits_premisses, conclusion = resultat
+            conclusion_tuple = tuple(sorted(conclusion.items()))
+            if conclusion_tuple in faits_ordonnes:
+                continue
+
+            conflit.append({
+                "ordre": ordre_regle,
+                "regle": regle,
+                "faits_premisses": faits_premisses,
+                "conclusion_tuple": conclusion_tuple,
+            })
+
+        if not conflit:
+            break
+
+        def score(candidat):
+            if critere == "plus_de_premisses":
+                valeur = len(candidat["regle"]["si"])
+            else:
+                valeur = max(
+                    (
+                        faits_ordonnes[fait]
+                        for fait in candidat["faits_premisses"]
+                    ),
+                    default=-1,
+                )
+            # En cas d'egalite, garder l'ordre original des regles.
+            return valeur, -candidat["ordre"]
+
+        choisie = max(conflit, key=score)
+        faits_ordonnes[choisie["conclusion_tuple"]] = len(faits_ordonnes)
+
+    return [dict(fait) for fait in faits_ordonnes]
 
 
 def main():
@@ -101,7 +146,15 @@ def main():
         {"patient": patient, "type": "duree", "valeur": duree},
     ]
     regles = base["regles"] + base.get("regles_profil", [])
-    faits = chainage_avant(faits_initiaux, regles)
+    print("Critère de résolution des conflits :")
+    print("1 - règle avec le plus de prémisses")
+    print("2 - règle utilisant les faits les plus récents")
+    choix = input("Votre choix (1 ou 2) : ").strip()
+    criteres = {"1": "plus_de_premisses", "2": "faits_plus_recents"}
+    if choix not in criteres:
+        raise ValueError("Choix invalide : entrez 1 ou 2.")
+
+    faits = chainage_avant(faits_initiaux, regles, criteres[choix])
 
     # On associe l'identifiant d'une maladie à son nom lisible.
     maladies = {

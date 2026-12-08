@@ -17,6 +17,17 @@ Depuis le dossier du projet, lancer l'un des moteurs avec Python 3 :
 Chaque programme demande les informations du patient et les symptômes. La base
 de connaissances est chargée depuis data/medical_knowledge.json.
 
+Version de travail pour la question 2
+-------------------------------------
+
+Les copies modifiées se lancent depuis la racine du projet avec :
+
+    python3 "question 2/chainage_avant.py"
+    python3 "question 2/chainage_arriere.py"
+    python3 "question 2/chainage_paquets.py"
+
+Ces copies demandent aussi le critère de résolution des conflits à utiliser.
+
 Représentation des connaissances
 --------------------------------
 
@@ -99,3 +110,11 @@ de critères configurables de résolution des conflits entre règles, de contrô
 général de cohérence de la base de connaissances, ni de traces expliquant les
 déductions. Ces possibilités sont des extensions mentionnées dans le sujet et
 peuvent être ajoutées selon les choix du projet.
+
+Les copies de travail dans question 2/ ajoutent deux critères de résolution des
+conflits, choisis au lancement : la règle avec le plus de prémisses et celle
+dont les prémisses utilisent les faits les plus récents. Le chaînage par paquets
+transmet le critère au chaînage avant de chaque paquet. Le chaînage arrière
+compare les règles qui peuvent prouver l'objectif; pour la récence, il utilise
+l'ordre des faits connus et des faits obtenus pendant les preuves. Les moteurs
+originaux à la racine ne sont pas modifiés.

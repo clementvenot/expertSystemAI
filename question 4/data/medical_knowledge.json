@@ -1,0 +1,953 @@
+{
+  "domaine": "medecine_generale",
+  "avertissement": "Base pedagogique simplifiee : ces regles donnent des pistes possibles et ne constituent pas un diagnostic medical.",
+  "symptomes": [
+    "fievre",
+    "toux",
+    "toux_seche",
+    "nez_bouche",
+    "nez_qui_coule",
+    "mal_de_gorge",
+    "courbatures",
+    "fatigue",
+    "maux_de_tete",
+    "douleur_sinus",
+    "douleur_oreille",
+    "douleur_thoracique",
+    "essoufflement",
+    "nausees",
+    "vomissements",
+    "diarrhee",
+    "douleur_abdominale",
+    "brulures_urinaires",
+    "envies_frequentes_uriner",
+    "eternuements",
+    "yeux_qui_piquent",
+    "douleur_pulsatile",
+    "sensibilite_lumiere",
+    "sensibilite_bruit",
+    "douleur_unilaterale",
+    "soif_intense",
+    "bouche_seche",
+    "urines_rares",
+    "etourdissements",
+    "brulures_estomac",
+    "regurgitations_acides",
+    "aggravation_apres_repas",
+    "toux_nocturne",
+    "yeux_rouges",
+    "ecoulement_oculaire",
+    "larmoiement",
+    "demangeaisons_oculaires",
+    "constipation",
+    "selles_dures",
+    "efforts_selles",
+    "ballonnements",
+    "eruption_cutanee",
+    "demangeaisons_cutanees",
+    "rougeur_cutanee",
+    "contact_irritant",
+    "douleur_lombaire",
+    "raideur_lombaire",
+    "douleur_au_mouvement",
+    "enrouement",
+    "extinction_voix"
+  ],
+  "maladies": [
+    {
+      "id": "rhume",
+      "nom": "Rhume",
+      "symptomes": [
+        "nez_qui_coule",
+        "nez_bouche",
+        "eternuements",
+        "toux",
+        "fatigue"
+      ]
+    },
+    {
+      "id": "grippe",
+      "nom": "Grippe",
+      "symptomes": [
+        "fievre",
+        "toux_seche",
+        "courbatures",
+        "fatigue",
+        "maux_de_tete"
+      ]
+    },
+    {
+      "id": "angine",
+      "nom": "Angine",
+      "symptomes": [
+        "mal_de_gorge",
+        "fievre",
+        "maux_de_tete"
+      ]
+    },
+    {
+      "id": "bronchite",
+      "nom": "Bronchite",
+      "symptomes": [
+        "toux",
+        "fievre",
+        "fatigue",
+        "douleur_thoracique"
+      ]
+    },
+    {
+      "id": "sinusite",
+      "nom": "Sinusite",
+      "symptomes": [
+        "nez_bouche",
+        "douleur_sinus",
+        "maux_de_tete",
+        "fievre"
+      ]
+    },
+    {
+      "id": "otite",
+      "nom": "Otite",
+      "symptomes": [
+        "douleur_oreille",
+        "fievre"
+      ]
+    },
+    {
+      "id": "gastro_enterite",
+      "nom": "Gastro-enterite",
+      "symptomes": [
+        "nausees",
+        "vomissements",
+        "diarrhee",
+        "douleur_abdominale",
+        "fievre"
+      ]
+    },
+    {
+      "id": "infection_urinaire",
+      "nom": "Infection urinaire",
+      "symptomes": [
+        "brulures_urinaires",
+        "envies_frequentes_uriner",
+        "douleur_abdominale"
+      ]
+    },
+    {
+      "id": "allergie",
+      "nom": "Allergie",
+      "symptomes": [
+        "eternuements",
+        "nez_qui_coule",
+        "yeux_qui_piquent",
+        "nez_bouche"
+      ]
+    },
+    {
+      "id": "migraine",
+      "nom": "Migraine possible",
+      "symptomes": [
+        "douleur_pulsatile",
+        "maux_de_tete",
+        "sensibilite_lumiere",
+        "nausees"
+      ]
+    },
+    {
+      "id": "deshydratation",
+      "nom": "Signes compatibles avec une deshydratation",
+      "symptomes": [
+        "soif_intense",
+        "bouche_seche",
+        "urines_rares",
+        "etourdissements"
+      ]
+    },
+    {
+      "id": "reflux_gastro_oesophagien",
+      "nom": "Reflux gastro-oesophagien possible",
+      "symptomes": [
+        "brulures_estomac",
+        "regurgitations_acides",
+        "aggravation_apres_repas"
+      ]
+    },
+    {
+      "id": "conjonctivite",
+      "nom": "Conjonctivite possible",
+      "symptomes": [
+        "yeux_rouges",
+        "ecoulement_oculaire",
+        "larmoiement"
+      ]
+    },
+    {
+      "id": "constipation",
+      "nom": "Constipation possible",
+      "symptomes": [
+        "constipation",
+        "selles_dures",
+        "efforts_selles",
+        "ballonnements"
+      ]
+    },
+    {
+      "id": "dermatite_contact",
+      "nom": "Dermatite de contact possible",
+      "symptomes": [
+        "eruption_cutanee",
+        "demangeaisons_cutanees",
+        "rougeur_cutanee",
+        "contact_irritant"
+      ]
+    },
+    {
+      "id": "lombalgie",
+      "nom": "Lombalgie possible",
+      "symptomes": [
+        "douleur_lombaire",
+        "raideur_lombaire",
+        "douleur_au_mouvement"
+      ]
+    },
+    {
+      "id": "laryngite",
+      "nom": "Laryngite possible",
+      "symptomes": [
+        "enrouement",
+        "extinction_voix",
+        "toux_seche",
+        "mal_de_gorge"
+      ]
+    }
+  ],
+  "regles": [
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "nez_qui_coule"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "nez_bouche"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "eternuements"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "rhume"
+      },
+      "id": "maladie_rhume_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Rhume » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "fievre"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "toux_seche"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "courbatures"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "grippe"
+      },
+      "id": "maladie_grippe_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Grippe » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "mal_de_gorge"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "fievre"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "angine"
+      },
+      "id": "maladie_angine_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Angine » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "toux"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "fievre"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "bronchite"
+      },
+      "id": "maladie_bronchite_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Bronchite » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "nez_bouche"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "douleur_sinus"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "sinusite"
+      },
+      "id": "maladie_sinusite_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Sinusite » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "douleur_oreille"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "otite"
+      },
+      "id": "maladie_otite_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Otite » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "vomissements"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "diarrhee"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "gastro_enterite"
+      },
+      "id": "maladie_gastro_enterite_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Gastro-enterite » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "brulures_urinaires"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "envies_frequentes_uriner"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "infection_urinaire"
+      },
+      "id": "maladie_infection_urinaire_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Infection urinaire » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "eternuements"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "nez_qui_coule"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "yeux_qui_piquent"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "allergie"
+      },
+      "id": "maladie_allergie_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Allergie » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "maux_de_tete"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "nausees"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "sensibilite_lumiere"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "migraine"
+      },
+      "id": "maladie_migraine_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Migraine possible » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "douleur_pulsatile"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "douleur_unilaterale"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "sensibilite_lumiere"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "sensibilite_bruit"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "migraine"
+      },
+      "id": "maladie_migraine_2",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Migraine possible » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "soif_intense"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "bouche_seche"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "etourdissements"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "deshydratation"
+      },
+      "id": "maladie_deshydratation_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Signes compatibles avec une deshydratation » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "soif_intense"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "bouche_seche"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "urines_rares"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "etourdissements"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "deshydratation"
+      },
+      "id": "maladie_deshydratation_2",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Signes compatibles avec une deshydratation » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "brulures_estomac"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "regurgitations_acides"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "reflux_gastro_oesophagien"
+      },
+      "id": "maladie_reflux_gastro_oesophagien_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Reflux gastro-oesophagien possible » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "brulures_estomac"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "regurgitations_acides"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "aggravation_apres_repas"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "reflux_gastro_oesophagien"
+      },
+      "id": "maladie_reflux_gastro_oesophagien_2",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Reflux gastro-oesophagien possible » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "yeux_rouges"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "ecoulement_oculaire"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "conjonctivite"
+      },
+      "id": "maladie_conjonctivite_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Conjonctivite possible » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "yeux_rouges"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "ecoulement_oculaire"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "larmoiement"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "demangeaisons_oculaires"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "conjonctivite"
+      },
+      "id": "maladie_conjonctivite_2",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Conjonctivite possible » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "constipation"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "selles_dures"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "constipation"
+      },
+      "id": "maladie_constipation_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Constipation possible » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "constipation"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "selles_dures"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "efforts_selles"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "ballonnements"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "constipation"
+      },
+      "id": "maladie_constipation_2",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Constipation possible » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "eruption_cutanee"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "demangeaisons_cutanees"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "dermatite_contact"
+      },
+      "id": "maladie_dermatite_contact_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Dermatite de contact possible » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "eruption_cutanee"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "demangeaisons_cutanees"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "rougeur_cutanee"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "contact_irritant"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "dermatite_contact"
+      },
+      "id": "maladie_dermatite_contact_2",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Dermatite de contact possible » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "douleur_lombaire"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "raideur_lombaire"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "lombalgie"
+      },
+      "id": "maladie_lombalgie_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Lombalgie possible » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "douleur_lombaire"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "raideur_lombaire"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "douleur_au_mouvement"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "lombalgie"
+      },
+      "id": "maladie_lombalgie_2",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Lombalgie possible » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "enrouement"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "mal_de_gorge"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "toux_seche"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "laryngite"
+      },
+      "id": "maladie_laryngite_1",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Laryngite possible » ; elle ne constitue pas un diagnostic."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "enrouement"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "extinction_voix"
+        },
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "mal_de_gorge"
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "maladie",
+        "valeur": "laryngite"
+      },
+      "id": "maladie_laryngite_2",
+      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Laryngite possible » ; elle ne constitue pas un diagnostic."
+    }
+  ],
+  "regles_profil": [
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "fievre"
+        },
+        {
+          "patient": "$patient",
+          "type": "temperature",
+          "valeur": {
+            "minimum": 38.5
+          }
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "alerte",
+        "valeur": "fievre_importante"
+      },
+      "id": "alerte_fievre_importante_1",
+      "explication": "Dans cette base pédagogique, ces conditions déclenchent l'alerte « fievre importante »."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "fievre"
+        },
+        {
+          "patient": "$patient",
+          "type": "temperature",
+          "valeur": {
+            "minimum": 39.5
+          }
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "alerte",
+        "valeur": "temperature_tres_elevee"
+      },
+      "id": "alerte_temperature_tres_elevee_1",
+      "explication": "Dans cette base pédagogique, ces conditions déclenchent l'alerte « temperature tres elevee »."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "fievre"
+        },
+        {
+          "patient": "$patient",
+          "type": "temperature",
+          "valeur": {
+            "minimum": 38.0
+          }
+        },
+        {
+          "patient": "$patient",
+          "type": "duree",
+          "valeur": {
+            "minimum": 7
+          }
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "alerte",
+        "valeur": "fievre_persistante"
+      },
+      "id": "alerte_fievre_persistante_1",
+      "explication": "Dans cette base pédagogique, ces conditions déclenchent l'alerte « fievre persistante »."
+    },
+    {
+      "si": [
+        {
+          "patient": "$patient",
+          "type": "symptome",
+          "valeur": "fievre"
+        },
+        {
+          "patient": "$patient",
+          "type": "age",
+          "valeur": {
+            "minimum": 65
+          }
+        },
+        {
+          "patient": "$patient",
+          "type": "temperature",
+          "valeur": {
+            "minimum": 38.0
+          }
+        }
+      ],
+      "alors": {
+        "patient": "$patient",
+        "type": "alerte",
+        "valeur": "fievre_profil_age"
+      },
+      "id": "alerte_fievre_profil_age_1",
+      "explication": "Dans cette base pédagogique, ces conditions déclenchent l'alerte « fievre profil age »."
+    }
+  ],
+  "urgence": [
+    "essoufflement",
+    "douleur_thoracique"
+  ]
+}

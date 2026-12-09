@@ -9,12 +9,15 @@ FICHIER_JSON = Path(__file__).parent / "data" / "medical_knowledge.json"
 
 
 def charger_base():
-    # La base contient les symptômes, les maladies et les règles.
+    # Le chemin est construit depuis ce fichier pour que le moteur puisse être
+    # lancé depuis n'importe quel répertoire de travail.
     with FICHIER_JSON.open(encoding="utf-8") as fichier:
         return json.load(fichier)
 
 
 def remplacer_variables(fait, variables):
+    # Une conclusion contenant "$patient" devient un fait concret, par exemple
+    # {"patient": "P1", ...}, après l'application des prémisses.
     return {
         cle: variables.get(valeur, valeur)
         for cle, valeur in fait.items()
@@ -22,6 +25,8 @@ def remplacer_variables(fait, variables):
 
 
 def correspond(fait, condition, variables):
+    # Chaque champ doit correspondre. Les chaînes "$..." relient les faits au
+    # même patient et les dictionnaires expriment des bornes numériques.
     for cle, valeur in condition.items():
         if isinstance(valeur, str) and valeur.startswith("$"):
             if valeur in variables and variables[valeur] != fait.get(cle):
@@ -40,7 +45,8 @@ def correspond(fait, condition, variables):
 
 
 def chainage_avant(faits, regles):
-    # La file contient les faits à examiner, niveau par niveau.
+    # Les tuples rendent les faits hashables et éliminent les doublons;
+    # la file sert d'agenda pour examiner les faits jusqu'au point fixe.
     faits = {tuple(sorted(fait.items())) for fait in faits}
     file = deque(faits)
 
@@ -51,6 +57,8 @@ def chainage_avant(faits, regles):
             variables = {}
             conditions_remplies = True
 
+            # Une règle ne se déclenche que si chacune de ses prémisses
+            # trouve un fait compatible; les variables sont liées au passage.
             for condition in regle["si"]:
                 condition_trouvee = False
                 for fait_connu_tuple in faits:
@@ -69,6 +77,8 @@ def chainage_avant(faits, regles):
                 conclusion = remplacer_variables(regle["alors"], variables)
                 conclusion_tuple = tuple(sorted(conclusion.items()))
                 if conclusion_tuple not in faits:
+                    # Ajouter seulement les faits nouveaux garantit l'arrêt
+                    # quand aucune règle ne produit plus de conclusion.
                     faits.add(conclusion_tuple)
                     file.append(conclusion_tuple)
 
@@ -77,6 +87,8 @@ def chainage_avant(faits, regles):
 
 def main():
     base = charger_base()
+    # Les informations numériques alimentent les règles de profil, tandis que
+    # les symptômes sont convertis en faits distincts pour le patient.
     patient = input("Identifiant du patient : ")
     age = int(input("Âge : "))
     temperature = float(input("Température : "))
@@ -90,7 +102,8 @@ def main():
     symptomes = set(input("Symptômes : ").lower().split())
     symptomes_valides = set(base["symptomes"])
 
-    # On ignore les mots qui ne correspondent pas à un symptôme connu.
+    # Seuls les termes du vocabulaire JSON deviennent des faits symptomatiques.
+    # Un mot inconnu est ignoré plutôt que transmis aux règles.
     faits_initiaux = [
         {"patient": patient, "type": "symptome", "valeur": symptome}
         for symptome in symptomes & symptomes_valides
@@ -100,10 +113,11 @@ def main():
         {"patient": patient, "type": "temperature", "valeur": temperature},
         {"patient": patient, "type": "duree", "valeur": duree},
     ]
+    # Les règles maladie et les règles d'alerte partagent le même moteur.
     regles = base["regles"] + base.get("regles_profil", [])
     faits = chainage_avant(faits_initiaux, regles)
 
-    # On associe l'identifiant d'une maladie à son nom lisible.
+    # Les règles manipulent des identifiants; l'utilisateur voit les noms lisibles.
     maladies = {
         maladie["id"]: maladie["nom"]
         for maladie in base["maladies"]
@@ -130,7 +144,8 @@ def main():
     for alerte in alertes:
         print(f"Alerte : {alerte.replace('_', ' ')}.")
 
-    # Un symptôme urgent déclenche un message spécifique.
+    # Les urgences sont indépendantes des règles maladie: on consulte ici la
+    # liste directe définie dans la base de connaissances.
     if symptomes & set(base["urgence"]):
         print("Consultez rapidement un médecin.")
 

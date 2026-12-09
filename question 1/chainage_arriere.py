@@ -8,22 +8,29 @@ FICHIER_JSON = Path(__file__).parent / "data" / "medical_knowledge.json"
 
 
 def charger_base():
+    # Charger les connaissances séparément du moteur permet de faire évoluer
+    # les données JSON sans modifier l'algorithme d'inférence.
     with FICHIER_JSON.open(encoding="utf-8") as fichier:
         return json.load(fichier)
 
 
 def unifier(modele, fait, variables):
     """Associe un modèle de fait à un fait connu."""
+    # None indique que le fait ne peut pas satisfaire le modèle.
+    # La copie évite qu'un essai de preuve modifie les variables de son appelant.
     variables = variables.copy()
 
     for cle, valeur in modele.items():
         valeur_connue = fait.get(cle)
 
         if isinstance(valeur, str) and valeur.startswith("$"):
+            # Une variable déjà liée doit garder la même valeur dans toutes
+            # les prémisses (notamment le même identifiant de patient).
             if valeur in variables and variables[valeur] != valeur_connue:
                 return None
             variables[valeur] = valeur_connue
         elif isinstance(valeur, dict):
+            # Une condition numérique peut imposer une borne minimale ou maximale.
             if not isinstance(valeur_connue, (int, float)):
                 return None
             if (
@@ -43,6 +50,7 @@ def unifier(modele, fait, variables):
 
 
 def remplacer_variables(fait, variables):
+    # Instancier la conclusion avec les variables trouvées pendant la preuve.
     return {
         cle: (
             variables.get(valeur, valeur)
@@ -64,15 +72,18 @@ def chainage_arriere(faits, regles, objectifs):
             sorted((cle, repr(valeur)) for cle, valeur in objectif.items())
         )
 
+        # Une règle cyclique ne doit pas provoquer une récursion infinie.
         if cle_objectif in objectifs_en_cours:
             return None
 
+        # Une preuve directe dans la mémoire évite de chercher une règle.
         for fait in faits_connus + faits_deduits:
             nouvelles_variables = unifier(objectif, fait, variables)
             if nouvelles_variables is not None:
                 return nouvelles_variables
 
         prochain_cycle = objectifs_en_cours | {cle_objectif}
+        # Ne considérer que les règles capables de produire l'objectif demandé.
         for regle in regles:
             variables_regle = unifier(
                 regle["alors"],
@@ -84,6 +95,7 @@ def chainage_arriere(faits, regles, objectifs):
 
             variables_finales = variables_regle
             conditions_remplies = True
+            # Chaque prémisse devient à son tour un sous-objectif à prouver.
             for condition in regle["si"]:
                 variables_finales = prouver(
                     condition,
@@ -100,6 +112,7 @@ def chainage_arriere(faits, regles, objectifs):
                     variables_finales,
                 )
                 if conclusion not in faits_deduits:
+                    # Mémoriser la conclusion prouvée pour les objectifs suivants.
                     faits_deduits.append(conclusion)
                 return variables_finales
 
@@ -113,6 +126,8 @@ def chainage_arriere(faits, regles, objectifs):
 
 def main():
     base = charger_base()
+    # Les réponses deviennent des faits de départ auxquels le moteur cherchera
+    # à rattacher les conclusions possibles.
     patient = input("Identifiant du patient : ")
     age = int(input("Âge : "))
     temperature = float(input("Température : "))
@@ -124,6 +139,7 @@ def main():
 
     symptomes = set(input("Symptômes : ").lower().split())
     symptomes_valides = set(base["symptomes"])
+    # Les symptômes inconnus du vocabulaire ne sont pas inclus dans les faits.
     faits_initiaux = [
         {"patient": patient, "type": "symptome", "valeur": symptome}
         for symptome in symptomes & symptomes_valides
@@ -141,6 +157,7 @@ def main():
     )
 
     regles = base["regles"] + base.get("regles_profil", [])
+    # L'interface demande au moteur de vérifier toutes les conclusions possibles.
     objectifs = [
         {
             "patient": patient,
@@ -155,6 +172,7 @@ def main():
         maladie["id"]: maladie["nom"]
         for maladie in base["maladies"]
     }
+    # Convertir les identifiants de maladie en libellés destinés à l'affichage.
     resultats = {
         maladies[fait["valeur"]]
         for fait in faits
@@ -173,6 +191,7 @@ def main():
         if fait.get("type") == "alerte":
             print(f"Alerte : {fait['valeur'].replace('_', ' ')}.")
 
+    # Les urgences sont évaluées en parallèle de la preuve des règles.
     if symptomes & set(base["urgence"]):
         print("Consultez rapidement un médecin.")
 

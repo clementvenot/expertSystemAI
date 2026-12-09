@@ -10,6 +10,7 @@ FICHIER_JSON = Path(__file__).parent / "data" / "medical_knowledge.json"
 
 
 def charger_base():
+    # Lire la base de cette version depuis un chemin relatif au script.
     with FICHIER_JSON.open(encoding="utf-8") as fichier:
         return json.load(fichier)
 
@@ -24,6 +25,7 @@ def chainage_par_paquets(
 
     for paquet in paquets:
         # Chaque paquet forme son propre ensemble de règles en conflit.
+        # Les faits déduits dans un paquet restent disponibles au suivant.
         faits_courants = chainage_avant(faits_courants, paquet, critere)
 
     return faits_courants
@@ -31,16 +33,19 @@ def chainage_par_paquets(
 
 def construire_paquets(regles):
     """Regroupe les règles par type de conclusion."""
+    # L'ordre des catégories fixe ici le traitement des maladies avant alertes.
     paquets = {"maladie": [], "alerte": []}
     for regle in regles:
         type_conclusion = regle["alors"]["type"]
         if type_conclusion not in paquets:
             paquets[type_conclusion] = []
         paquets[type_conclusion].append(regle)
+    # Ne conserver que les catégories effectivement présentes dans la base.
     return [paquet for paquet in paquets.values() if paquet]
 
 
 def choisir_critere():
+    # Convertir le choix lisible en valeur attendue par le moteur de chaînage avant.
     print("Critère de résolution des conflits :")
     print("1 - règle avec le plus de prémisses")
     print("2 - règle utilisant les faits les plus récents")
@@ -53,6 +58,7 @@ def choisir_critere():
 
 def main():
     base = charger_base()
+    # Les symptômes retenus sont les seuls termes connus de la base JSON.
     patient = input("Identifiant du patient : ")
     age = int(input("Âge : "))
     temperature = float(input("Température : "))
@@ -79,6 +85,8 @@ def main():
     )
 
     regles = base["regles"] + base.get("regles_profil", [])
+    # L'ordre des paquets organise le traitement, tandis que le critère choisit
+    # une règle à l'intérieur de chaque paquet.
     paquets = construire_paquets(regles)
     critere = choisir_critere()
     faits = chainage_par_paquets(faits_initiaux, paquets, critere)
@@ -87,6 +95,7 @@ def main():
         maladie["id"]: maladie["nom"]
         for maladie in base["maladies"]
     }
+    # Convertir les codes internes de maladie avant l'affichage.
     resultats = {
         maladies[fait["valeur"]]
         for fait in faits

@@ -14,10 +14,13 @@ FICHIER_JSON = Path(__file__).parent / "data" / "medical_knowledge.json"
 
 
 def charger_base():
+    # La validation Q3 est conservée: aucune règle Q4 n'est exécutée si le JSON
+    # est mal formé ou si ses références ne concordent pas.
     return charger_base_coherente(FICHIER_JSON)
 
 
 def remplacer_variables(fait, variables):
+    # Remplacer les variables liées par les valeurs concrètes du patient.
     return {
         cle: variables.get(valeur, valeur)
         for cle, valeur in fait.items()
@@ -25,6 +28,8 @@ def remplacer_variables(fait, variables):
 
 
 def correspond(fait, condition, variables):
+    # Une condition correspond si tous ses champs sont satisfaits. Les chaînes
+    # "$..." unifient les variables; les dictionnaires imposent des bornes.
     for cle, valeur in condition.items():
         if isinstance(valeur, str) and valeur.startswith("$"):
             if valeur in variables and variables[valeur] != fait.get(cle):
@@ -45,6 +50,8 @@ def correspond(fait, condition, variables):
 def trouver_candidat(regle, faits_ordonnes):
     variables = {}
     faits_premisses = []
+    # Chercher les faits les plus récents en premier, notamment pour le critère
+    # de conflit "faits_plus_recents".
     faits_recents = sorted(
         faits_ordonnes,
         key=faits_ordonnes.get,
@@ -56,12 +63,15 @@ def trouver_candidat(regle, faits_ordonnes):
         for fait_tuple in faits_recents:
             fait = dict(fait_tuple)
             if correspond(fait, condition, variables):
+                # Garder les variables trouvées pour que toutes les prémisses
+                # de la règle décrivent le même patient.
                 for cle, valeur in condition.items():
                     if isinstance(valeur, str) and valeur.startswith("$"):
                         variables[valeur] = fait[cle]
                 fait_trouve = fait_tuple
                 break
 
+        # Si une condition échoue, la règle entière ne peut pas se déclencher.
         if fait_trouve is None:
             return None
         faits_premisses.append(fait_trouve)
@@ -81,6 +91,8 @@ def chainage_avant(
     if critere not in criteres_valides:
         raise ValueError(f"Critere de conflit inconnu : {critere}")
 
+    # L'index d'insertion matérialise la récence logique des faits et permet
+    # d'éviter de produire plusieurs fois une conclusion identique.
     faits_ordonnes = {}
     for fait in faits:
         fait_tuple = tuple(sorted(fait.items()))
@@ -90,6 +102,8 @@ def chainage_avant(
     while True:
         conflit = []
 
+        # Réévaluer toutes les règles à chaque tour, car une nouvelle conclusion
+        # peut rendre d'autres règles applicables.
         for ordre_regle, regle in enumerate(regles):
             resultat = trouver_candidat(regle, faits_ordonnes)
             if resultat is None:
@@ -111,6 +125,8 @@ def chainage_avant(
             break
 
         def score(candidat):
+            # La priorité choisit une règle; en cas de score égal, l'ordre dans
+            # la base fournit un départage déterministe.
             if critere == "plus_de_premisses":
                 valeur = len(candidat["regle"]["si"])
             else:
@@ -124,6 +140,7 @@ def chainage_avant(
             # En cas d'egalite, garder l'ordre original des regles.
             return valeur, -candidat["ordre"]
 
+        # Tracer le conflit complet avant de mémoriser la conclusion sélectionnée.
         choisie = max(conflit, key=score)
         conflits_traces = [
             {
@@ -152,8 +169,11 @@ def main():
     try:
         base = charger_base()
     except BaseIncoherenteError as erreur:
+        # Une erreur de cohérence est affichée et arrête l'exécution avant toute
+        # saisie ou inférence.
         print(erreur)
         raise SystemExit(1) from erreur
+    # Les réponses deviennent les faits initiaux de l'exécution.
     patient = input("Identifiant du patient : ")
     age = int(input("Âge : "))
     temperature = float(input("Température : "))
@@ -187,6 +207,7 @@ def main():
         raise ValueError("Choix invalide : entrez 1 ou 2.")
 
     traces = []
+    # La liste traces est remplie en même temps que les nouvelles conclusions.
     faits = chainage_avant(faits_initiaux, regles, criteres[choix], traces)
 
     # On associe l'identifiant d'une maladie à son nom lisible.
@@ -194,6 +215,7 @@ def main():
         maladie["id"]: maladie["nom"]
         for maladie in base["maladies"]
     }
+    # Convertir les identifiants de maladie en libellés lisibles.
     resultats = [
         maladies[fait["valeur"]]
         for fait in faits
@@ -217,6 +239,7 @@ def main():
         print(f"Alerte : {alerte.replace('_', ' ')}.")
 
     # Un symptôme urgent déclenche un message spécifique.
+    # Une urgence vient d'une liste dédiée, pas nécessairement d'une règle.
     symptomes_urgents = symptomes & set(base["urgence"])
     if symptomes_urgents:
         print("Consultez rapidement un médecin.")

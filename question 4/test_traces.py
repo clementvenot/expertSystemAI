@@ -12,6 +12,8 @@ from explanations import afficher_premisses_manquantes, afficher_traces
 
 class TestTraces(unittest.TestCase):
     def setUp(self):
+        # Le même cas patient est partagé par les tests des trois stratégies:
+        # il active les règles de grippe et de bronchite.
         self.base = charger_base()
         self.regles = self.base["regles"] + self.base["regles_profil"]
         self.faits = [
@@ -29,6 +31,7 @@ class TestTraces(unittest.TestCase):
         }
 
     def _verifier_grippe_et_bronchite(self, faits):
+        # Le critère choisit l'ordre de déclenchement, sans supprimer l'autre piste.
         maladies = {
             fait["valeur"]
             for fait in faits
@@ -38,6 +41,8 @@ class TestTraces(unittest.TestCase):
         self.assertIn("bronchite", maladies)
 
     def test_chainage_avant_trace_regles_et_choix_de_conflit(self):
+        # Vérifier simultanément les conclusions et les candidats consignés dans
+        # la trace de conflit.
         traces = []
         faits = chainage_avant(
             self.faits,
@@ -62,6 +67,7 @@ class TestTraces(unittest.TestCase):
         )
 
     def test_chainage_arriere_trace_la_preuve_de_l_objectif(self):
+        # Un objectif unique ne doit prouver que les règles nécessaires à cet objectif.
         traces = []
         faits = chainage_arriere(
             self.faits,
@@ -83,6 +89,7 @@ class TestTraces(unittest.TestCase):
         )
 
     def test_chainage_par_paquets_identifie_le_paquet_dans_la_trace(self):
+        # La trace doit conserver le groupe de règles qui a produit le fait.
         traces = []
         faits = chainage_par_paquets(
             self.faits,
@@ -101,6 +108,7 @@ class TestTraces(unittest.TestCase):
         )
 
     def test_mode_detaille_affiche_premisses_et_conclusion(self):
+        # Capturer stdout permet de vérifier le texte sans lancer l'interface interactive.
         traces = []
         chainage_avant(self.faits, self.regles, traces=traces)
         sortie = io.StringIO()
@@ -113,6 +121,7 @@ class TestTraces(unittest.TestCase):
         self.assertIn("Grippe", sortie.getvalue())
 
     def test_mode_abrege_affiche_la_regle_et_sa_raison(self):
+        # Le résumé doit conserver l'identifiant et l'explication de la règle.
         traces = []
         chainage_avant(self.faits, self.regles, traces=traces)
         sortie = io.StringIO()
@@ -124,6 +133,7 @@ class TestTraces(unittest.TestCase):
         self.assertIn("cette combinaison est associée", sortie.getvalue())
 
     def test_absence_de_diagnostic_affiche_les_premisses_manquantes(self):
+        # Avec un seul symptôme, aucune règle maladie complète ne doit conclure.
         sortie = io.StringIO()
         faits = [self.faits[0]]
 

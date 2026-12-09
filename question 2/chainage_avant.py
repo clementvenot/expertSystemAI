@@ -9,6 +9,7 @@ FICHIER_JSON = Path(__file__).parent / "data" / "medical_knowledge.json"
 
 def charger_base():
     # La base contient les symptômes, les maladies et les règles.
+    # La base JSON reste indépendante du moteur et propre à cette question.
     with FICHIER_JSON.open(encoding="utf-8") as fichier:
         return json.load(fichier)
 
@@ -21,6 +22,8 @@ def remplacer_variables(fait, variables):
 
 
 def correspond(fait, condition, variables):
+    # Comparer tous les champs d'une condition, y compris les variables
+    # partagées entre patients et les intervalles numériques.
     for cle, valeur in condition.items():
         if isinstance(valeur, str) and valeur.startswith("$"):
             if valeur in variables and variables[valeur] != fait.get(cle):
@@ -41,6 +44,7 @@ def correspond(fait, condition, variables):
 def trouver_candidat(regle, faits_ordonnes):
     variables = {}
     faits_premisses = []
+    # Le critère de récence cherche d'abord les faits ajoutés le plus récemment.
     faits_recents = sorted(
         faits_ordonnes,
         key=faits_ordonnes.get,
@@ -52,12 +56,15 @@ def trouver_candidat(regle, faits_ordonnes):
         for fait_tuple in faits_recents:
             fait = dict(fait_tuple)
             if correspond(fait, condition, variables):
+                # Conserver les liens de variables trouvés pour les conditions
+                # suivantes; une règle doit parler du même patient.
                 for cle, valeur in condition.items():
                     if isinstance(valeur, str) and valeur.startswith("$"):
                         variables[valeur] = fait[cle]
                 fait_trouve = fait_tuple
                 break
 
+        # Une seule prémisse manquante suffit à rendre la règle inapplicable.
         if fait_trouve is None:
             return None
         faits_premisses.append(fait_trouve)
@@ -71,6 +78,8 @@ def chainage_avant(faits, regles, critere="plus_de_premisses"):
     if critere not in criteres_valides:
         raise ValueError(f"Critere de conflit inconnu : {critere}")
 
+    # L'index attribué à chaque fait sert de date logique pour le critère
+    # "faits les plus récents"; il n'est pas une heure réelle.
     faits_ordonnes = {}
     for fait in faits:
         fait_tuple = tuple(sorted(fait.items()))
@@ -80,6 +89,8 @@ def chainage_avant(faits, regles, critere="plus_de_premisses"):
     while True:
         conflit = []
 
+        # Le conflit contient uniquement les règles applicables qui ajouteraient
+        # une conclusion encore absente de la mémoire.
         for ordre_regle, regle in enumerate(regles):
             resultat = trouver_candidat(regle, faits_ordonnes)
             if resultat is None:
@@ -101,6 +112,8 @@ def chainage_avant(faits, regles, critere="plus_de_premisses"):
             break
 
         def score(candidat):
+            # Un critère compare le nombre de conditions; l'autre l'ordre du
+            # fait le plus récent parmi les prémisses retenues.
             if critere == "plus_de_premisses":
                 valeur = len(candidat["regle"]["si"])
             else:
@@ -114,6 +127,8 @@ def chainage_avant(faits, regles, critere="plus_de_premisses"):
             # En cas d'egalite, garder l'ordre original des regles.
             return valeur, -candidat["ordre"]
 
+        # Un seul candidat est déclenché par tour; les règles restantes seront
+        # réévaluées avec la nouvelle mémoire à l'itération suivante.
         choisie = max(conflit, key=score)
         faits_ordonnes[choisie["conclusion_tuple"]] = len(faits_ordonnes)
 
@@ -122,6 +137,8 @@ def chainage_avant(faits, regles, critere="plus_de_premisses"):
 
 def main():
     base = charger_base()
+    # Les valeurs numériques alimentent les règles de profil, même si aucun
+    # symptôme ne permet à lui seul de déclencher une alerte.
     patient = input("Identifiant du patient : ")
     age = int(input("Âge : "))
     temperature = float(input("Température : "))
@@ -135,7 +152,7 @@ def main():
     symptomes = set(input("Symptômes : ").lower().split())
     symptomes_valides = set(base["symptomes"])
 
-    # On ignore les mots qui ne correspondent pas à un symptôme connu.
+    # Seuls les symptômes du vocabulaire de la base deviennent des faits.
     faits_initiaux = [
         {"patient": patient, "type": "symptome", "valeur": symptome}
         for symptome in symptomes & symptomes_valides
@@ -149,6 +166,7 @@ def main():
     print("Critère de résolution des conflits :")
     print("1 - règle avec le plus de prémisses")
     print("2 - règle utilisant les faits les plus récents")
+    # Le choix affiché à l'utilisateur est converti en nom de critère interne.
     choix = input("Votre choix (1 ou 2) : ").strip()
     criteres = {"1": "plus_de_premisses", "2": "faits_plus_recents"}
     if choix not in criteres:
@@ -161,6 +179,7 @@ def main():
         maladie["id"]: maladie["nom"]
         for maladie in base["maladies"]
     }
+    # Le moteur conserve les identifiants; l'interface affiche les noms.
     resultats = [
         maladies[fait["valeur"]]
         for fait in faits

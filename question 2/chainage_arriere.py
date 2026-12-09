@@ -8,22 +8,28 @@ FICHIER_JSON = Path(__file__).parent / "data" / "medical_knowledge.json"
 
 
 def charger_base():
+    # Charger les données ici permet de garder le moteur réutilisable avec
+    # n'importe quelle base ayant le même format.
     with FICHIER_JSON.open(encoding="utf-8") as fichier:
         return json.load(fichier)
 
 
 def unifier(modele, fait, variables):
     """Associe un modèle de fait à un fait connu."""
+    # Retourner None signale qu'un fait ne peut pas satisfaire ce modèle.
     variables = variables.copy()
 
     for cle, valeur in modele.items():
         valeur_connue = fait.get(cle)
 
         if isinstance(valeur, str) and valeur.startswith("$"):
+            # Une variable déjà utilisée doit avoir la même valeur dans toute
+            # la preuve, par exemple le même identifiant de patient.
             if valeur in variables and variables[valeur] != valeur_connue:
                 return None
             variables[valeur] = valeur_connue
         elif isinstance(valeur, dict):
+            # Les conditions numériques sont comparées aux bornes inclusives.
             if not isinstance(valeur_connue, (int, float)):
                 return None
             if (
@@ -43,6 +49,7 @@ def unifier(modele, fait, variables):
 
 
 def remplacer_variables(fait, variables):
+    # Transformer le modèle de conclusion en fait concret après l'unification.
     return {
         cle: (
             variables.get(valeur, valeur)
@@ -68,6 +75,8 @@ def chainage_arriere(
         return tuple(sorted((cle, repr(valeur)) for cle, valeur in fait.items()))
 
     # L'index d'insertion sert de date logique pour comparer la récence.
+    # L'ordre de création sert à calculer la récence et la liste garde l'ordre
+    # stable des faits disponibles pour les prochaines preuves.
     faits_disponibles = []
     ordre_faits = {}
     for fait in faits:
@@ -83,6 +92,7 @@ def chainage_arriere(
             sorted((cle, repr(valeur)) for cle, valeur in objectif.items())
         )
 
+        # Un objectif déjà présent est prouvé sans rechercher de règle.
         correspondances = []
         for fait in faits_courants:
             nouvelles_variables = unifier(objectif, fait, variables)
@@ -96,11 +106,14 @@ def chainage_arriere(
             recence, nouvelles_variables = max(correspondances, key=lambda item: item[0])
             return nouvelles_variables, faits_courants, ordres, recence
 
+        # Empêcher qu'une suite de règles circulaires ne relance le même objectif.
         if cle_objectif in objectifs_en_cours:
             return None
 
         prochain_cycle = objectifs_en_cours | {cle_objectif}
         candidats = []
+        # Seules les règles dont la conclusion correspond à l'objectif sont
+        # évaluées; chaque prémisse est ensuite prouvée récursivement.
         for ordre_regle, regle in enumerate(regles):
             variables_regle = unifier(
                 regle["alors"],
@@ -112,6 +125,8 @@ def chainage_arriere(
 
             # Chaque essai garde ses déductions à part; une règle qui échoue
             # ne doit pas contaminer les faits utilisés par les autres essais.
+            # Isoler chaque branche garantit qu'un essai échoué ne laisse pas
+            # ses faits temporaires dans les autres candidats.
             faits_candidat = [dict(fait) for fait in faits_courants]
             ordres_candidat = dict(ordres)
             variables_finales = variables_regle
@@ -166,6 +181,8 @@ def chainage_arriere(
             return None
 
         def score(candidat):
+            # Le nombre de prémisses ou la récence maximale détermine la
+            # priorité; l'ordre d'origine départage les égalités.
             if critere == "plus_de_premisses":
                 valeur = len(candidat["regle"]["si"])
             else:
@@ -173,6 +190,7 @@ def chainage_arriere(
                 valeur = candidat["recence_premisses"]
             return valeur, -candidat["ordre"]
 
+        # Seule la branche gagnante est conservée comme preuve de l'objectif.
         choisie = max(candidats, key=score)
         return (
             choisie["variables"],
@@ -196,6 +214,7 @@ def chainage_arriere(
 
 
 def choisir_critere():
+    # Centraliser la validation évite de transmettre un critère inconnu au moteur.
     print("Critère de résolution des conflits :")
     print("1 - règle avec le plus de prémisses")
     print("2 - règle utilisant les faits les plus récents")
@@ -208,6 +227,7 @@ def choisir_critere():
 
 def main():
     base = charger_base()
+    # Former les faits initiaux à partir des réponses du patient.
     patient = input("Identifiant du patient : ")
     age = int(input("Âge : "))
     temperature = float(input("Température : "))
@@ -238,6 +258,7 @@ def main():
     )
 
     regles = base["regles"] + base.get("regles_profil", [])
+    # Le programme vérifie automatiquement les conclusions de toutes les règles.
     objectifs = [
         {
             "patient": patient,
@@ -253,6 +274,7 @@ def main():
         maladie["id"]: maladie["nom"]
         for maladie in base["maladies"]
     }
+    # Ne présenter que les faits maladie qui correspondent à un identifiant connu.
     resultats = {
         maladies[fait["valeur"]]
         for fait in faits

@@ -9,6 +9,8 @@ FICHIER_JSON = Path(__file__).parent / "data" / "medical_knowledge.json"
 
 
 def charger_base():
+    # La base n'est renvoyée au moteur que si ses structures et références
+    # passent les contrôles de cohérence de Q3.
     return charger_base_coherente(FICHIER_JSON)
 
 
@@ -40,6 +42,7 @@ def correspond(fait, condition, variables):
 def trouver_candidat(regle, faits_ordonnes):
     variables = {}
     faits_premisses = []
+    # La récence repose sur l'ordre interne des faits, pas sur leur date réelle.
     faits_recents = sorted(
         faits_ordonnes,
         key=faits_ordonnes.get,
@@ -51,12 +54,15 @@ def trouver_candidat(regle, faits_ordonnes):
         for fait_tuple in faits_recents:
             fait = dict(fait_tuple)
             if correspond(fait, condition, variables):
+                # Réutiliser les variables liées garantit que les prémisses
+                # d'une règle concernent la même personne.
                 for cle, valeur in condition.items():
                     if isinstance(valeur, str) and valeur.startswith("$"):
                         variables[valeur] = fait[cle]
                 fait_trouve = fait_tuple
                 break
 
+        # Une règle n'est candidate que si toutes ses prémisses sont satisfaites.
         if fait_trouve is None:
             return None
         faits_premisses.append(fait_trouve)
@@ -70,6 +76,8 @@ def chainage_avant(faits, regles, critere="plus_de_premisses"):
     if critere not in criteres_valides:
         raise ValueError(f"Critere de conflit inconnu : {critere}")
 
+    # Enregistrer un index d'insertion pour chaque fait unique afin de calculer
+    # le critère de récence et d'empêcher les conclusions en double.
     faits_ordonnes = {}
     for fait in faits:
         fait_tuple = tuple(sorted(fait.items()))
@@ -79,6 +87,7 @@ def chainage_avant(faits, regles, critere="plus_de_premisses"):
     while True:
         conflit = []
 
+        # Construire le conflit du tour à partir des règles applicables.
         for ordre_regle, regle in enumerate(regles):
             resultat = trouver_candidat(regle, faits_ordonnes)
             if resultat is None:
@@ -100,6 +109,8 @@ def chainage_avant(faits, regles, critere="plus_de_premisses"):
             break
 
         def score(candidat):
+            # Une égalité est départagée ci-dessous par l'ordre de la règle dans
+            # le JSON, ce qui rend le résultat déterministe.
             if critere == "plus_de_premisses":
                 valeur = len(candidat["regle"]["si"])
             else:
@@ -113,6 +124,8 @@ def chainage_avant(faits, regles, critere="plus_de_premisses"):
             # En cas d'egalite, garder l'ordre original des regles.
             return valeur, -candidat["ordre"]
 
+        # Déclencher une seule règle à la fois, puis recalculer les candidats
+        # avec les faits nouvellement ajoutés.
         choisie = max(conflit, key=score)
         faits_ordonnes[choisie["conclusion_tuple"]] = len(faits_ordonnes)
 
@@ -123,8 +136,10 @@ def main():
     try:
         base = charger_base()
     except BaseIncoherenteError as erreur:
+        # Ne pas lancer l'inférence sur une base invalide.
         print(erreur)
         raise SystemExit(1) from erreur
+    # Les réponses sont converties en faits initiaux avant le chaînage.
     patient = input("Identifiant du patient : ")
     age = int(input("Âge : "))
     temperature = float(input("Température : "))
@@ -139,6 +154,7 @@ def main():
     symptomes_valides = set(base["symptomes"])
 
     # On ignore les mots qui ne correspondent pas à un symptôme connu.
+    # Filtrer les symptômes pour respecter le vocabulaire défini dans le JSON.
     faits_initiaux = [
         {"patient": patient, "type": "symptome", "valeur": symptome}
         for symptome in symptomes & symptomes_valides
@@ -157,6 +173,7 @@ def main():
     if choix not in criteres:
         raise ValueError("Choix invalide : entrez 1 ou 2.")
 
+    # La valeur choisie est passée au moteur après validation du menu.
     faits = chainage_avant(faits_initiaux, regles, criteres[choix])
 
     # On associe l'identifiant d'une maladie à son nom lisible.
@@ -164,6 +181,7 @@ def main():
         maladie["id"]: maladie["nom"]
         for maladie in base["maladies"]
     }
+    # Les identifiants internes sont traduits en libellés lisibles.
     resultats = [
         maladies[fait["valeur"]]
         for fait in faits

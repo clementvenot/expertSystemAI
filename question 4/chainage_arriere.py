@@ -10,21 +10,26 @@ FICHIER_JSON = Path(__file__).parent / "data" / "medical_knowledge.json"
 
 
 def charger_base():
+    # Réutiliser le validateur de Q3 avant de démarrer la recherche de preuves.
     return charger_base_coherente(FICHIER_JSON)
 
 
 def unifier(modele, fait, variables):
     """Associe un modèle de fait à un fait connu."""
+    # Chaque tentative d'unification travaille sur une copie de l'environnement
+    # de variables pour isoler les différentes branches de recherche.
     variables = variables.copy()
 
     for cle, valeur in modele.items():
         valeur_connue = fait.get(cle)
 
         if isinstance(valeur, str) and valeur.startswith("$"):
+            # Une variable déjà liée ne peut pas prendre une seconde valeur.
             if valeur in variables and variables[valeur] != valeur_connue:
                 return None
             variables[valeur] = valeur_connue
         elif isinstance(valeur, dict):
+            # Vérifier les bornes numériques de la prémisse sur le fait candidat.
             if not isinstance(valeur_connue, (int, float)):
                 return None
             if (
@@ -44,6 +49,7 @@ def unifier(modele, fait, variables):
 
 
 def remplacer_variables(fait, variables):
+    # Construire un fait concret à partir du modèle et des variables prouvées.
     return {
         cle: (
             variables.get(valeur, valeur)
@@ -70,6 +76,8 @@ def chainage_arriere(
         return tuple(sorted((cle, repr(valeur)) for cle, valeur in fait.items()))
 
     # L'index d'insertion sert de date logique pour comparer la récence.
+    # Attribuer à chaque fait un rang d'insertion: la récence est un ordre
+    # interne à cette exécution, et non une date réelle.
     faits_disponibles = []
     ordre_faits = {}
     for fait in faits:
@@ -92,6 +100,7 @@ def chainage_arriere(
             sorted((cle, repr(valeur)) for cle, valeur in objectif.items())
         )
 
+        # Essayer d'abord une preuve directe à partir des faits de cette branche.
         correspondances = []
         for fait in faits_courants:
             nouvelles_variables = unifier(objectif, fait, variables)
@@ -115,10 +124,13 @@ def chainage_arriere(
                 fait_correspondant,
             )
 
+        # Un objectif déjà présent dans la branche indique un cycle de règles.
         if cle_objectif in objectifs_en_cours:
             return None
 
         prochain_cycle = objectifs_en_cours | {cle_objectif}
+        # Examiner uniquement les règles dont la conclusion peut satisfaire
+        # l'objectif, puis tenter de prouver chacune de leurs prémisses.
         candidats = []
         for ordre_regle, regle in enumerate(regles):
             variables_regle = unifier(
@@ -131,6 +143,8 @@ def chainage_arriere(
 
             # Chaque essai garde ses déductions à part; une règle qui échoue
             # ne doit pas contaminer les faits utilisés par les autres essais.
+            # Isoler faits, rangs et traces pour que l'échec d'une règle ne laisse
+            # pas de changements visibles aux autres branches candidates.
             faits_candidat = [dict(fait) for fait in faits_courants]
             ordres_candidat = dict(ordres)
             traces_candidat = list(traces_courantes)
@@ -139,6 +153,8 @@ def chainage_arriere(
             faits_premisses = []
             conditions_prouvees = True
 
+            # Les prémisses sont des sous-objectifs; les preuves obtenues dans
+            # cette branche enrichissent seulement ses copies locales.
             for condition in regle["si"]:
                 preuve = prouver(
                     condition,
@@ -166,6 +182,8 @@ def chainage_arriere(
             if not conditions_prouvees:
                 continue
 
+            # Toutes les prémisses sont prouvées: la conclusion devient un fait
+            # et sa règle peut être ajoutée à la trace de cette branche.
             conclusion = remplacer_variables(
                 regle["alors"],
                 variables_finales,
@@ -194,6 +212,8 @@ def chainage_arriere(
             return None
 
         def score(candidat):
+            # Le critère sélectionne une preuve parmi les candidates; l'ordre
+            # source des règles départage les scores identiques.
             if critere == "plus_de_premisses":
                 valeur = len(candidat["regle"]["si"])
             else:
@@ -201,6 +221,7 @@ def chainage_arriere(
                 valeur = candidat["recence_premisses"]
             return valeur, -candidat["ordre"]
 
+        # Ne valider que la branche retenue: ses faits et sa trace sont renvoyés.
         choisie = max(candidats, key=score)
         conflits_traces = [
             {
@@ -228,6 +249,7 @@ def chainage_arriere(
             choisie["conclusion"],
         )
 
+    # Accumuler les traces des preuves finalement retenues pour les objectifs.
     traces_disponibles = []
     for objectif in objectifs:
         preuve = prouver(
@@ -255,6 +277,7 @@ def chainage_arriere(
 
 
 def choisir_critere():
+    # Transformer le choix utilisateur en l'une des deux valeurs acceptées.
     print("Critère de résolution des conflits :")
     print("1 - règle avec le plus de prémisses")
     print("2 - règle utilisant les faits les plus récents")
@@ -269,8 +292,10 @@ def main():
     try:
         base = charger_base()
     except BaseIncoherenteError as erreur:
+        # Ne jamais poursuivre avec une base que le validateur a rejetée.
         print(erreur)
         raise SystemExit(1) from erreur
+    # Préparer les faits de départ à partir des données patient.
     patient = input("Identifiant du patient : ")
     age = int(input("Âge : "))
     temperature = float(input("Température : "))
@@ -301,6 +326,7 @@ def main():
     )
 
     regles = base["regles"] + base.get("regles_profil", [])
+    # Dans l'interface, le moteur essaie les conclusions de toutes les règles.
     objectifs = [
         {
             "patient": patient,
@@ -311,6 +337,7 @@ def main():
     ]
     critere = choisir_critere()
     traces = []
+    # Le moteur renvoie les faits prouvés et remplit simultanément leurs traces.
     faits = chainage_arriere(
         faits_initiaux,
         regles,
@@ -341,6 +368,7 @@ def main():
         if fait.get("type") == "alerte":
             print(f"Alerte : {fait['valeur'].replace('_', ' ')}.")
 
+    # Tracer séparément les urgences déclenchées directement par les symptômes.
     symptomes_urgents = symptomes & set(base["urgence"])
     if symptomes_urgents:
         print("Consultez rapidement un médecin.")

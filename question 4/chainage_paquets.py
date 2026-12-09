@@ -11,6 +11,7 @@ FICHIER_JSON = Path(__file__).parent / "data" / "medical_knowledge.json"
 
 
 def charger_base():
+    # Charger une base validée avant de préparer les paquets de règles.
     return charger_base_coherente(FICHIER_JSON)
 
 
@@ -26,7 +27,8 @@ def chainage_par_paquets(
     for paquet in paquets:
         if not paquet:
             continue
-        # Chaque paquet forme son propre ensemble de règles en conflit.
+        # Chaque groupe résout ses conflits séparément. Le type partagé par
+        # toutes ses conclusions est transmis à la trace comme nom de paquet.
         type_paquet = paquet[0]["alors"]["type"]
         faits_courants = chainage_avant(
             faits_courants,
@@ -41,16 +43,19 @@ def chainage_par_paquets(
 
 def construire_paquets(regles):
     """Regroupe les règles par type de conclusion."""
+    # L'ordre de ces clés fixe l'ordre d'exécution: maladie puis alerte.
     paquets = {"maladie": [], "alerte": []}
     for regle in regles:
         type_conclusion = regle["alors"]["type"]
         if type_conclusion not in paquets:
             paquets[type_conclusion] = []
         paquets[type_conclusion].append(regle)
+    # Omettre les groupes vides évite une étape d'inférence sans règle.
     return [paquet for paquet in paquets.values() if paquet]
 
 
 def choisir_critere():
+    # La même politique de conflit est utilisée à l'intérieur de chaque paquet.
     print("Critère de résolution des conflits :")
     print("1 - règle avec le plus de prémisses")
     print("2 - règle utilisant les faits les plus récents")
@@ -65,8 +70,10 @@ def main():
     try:
         base = charger_base()
     except BaseIncoherenteError as erreur:
+        # Refuser la base avant toute interaction si ses données sont incohérentes.
         print(erreur)
         raise SystemExit(1) from erreur
+    # Convertir la saisie patient en faits utilisables par chaque groupe.
     patient = input("Identifiant du patient : ")
     age = int(input("Âge : "))
     temperature = float(input("Température : "))
@@ -96,12 +103,14 @@ def main():
     paquets = construire_paquets(regles)
     critere = choisir_critere()
     traces = []
+    # Les paquets ajoutent leurs faits successivement et consignent leurs traces.
     faits = chainage_par_paquets(faits_initiaux, paquets, critere, traces)
 
     maladies = {
         maladie["id"]: maladie["nom"]
         for maladie in base["maladies"]
     }
+    # Présenter les noms de maladies plutôt que leurs identifiants JSON.
     resultats = {
         maladies[fait["valeur"]]
         for fait in faits
@@ -120,6 +129,7 @@ def main():
         if fait.get("type") == "alerte":
             print(f"Alerte : {fait['valeur'].replace('_', ' ')}.")
 
+    # Les urgences sont indépendantes des règles maladie et profil.
     symptomes_urgents = symptomes & set(base["urgence"])
     if symptomes_urgents:
         print("Consultez rapidement un médecin.")

@@ -26,6 +26,8 @@ def _texte_non_vide(valeur: Any) -> bool:
 
 
 def _nombre_fini(valeur: Any) -> bool:
+    # Exclure les booléens malgré leur relation d'héritage avec int, ainsi que
+    # les valeurs infinies ou NaN qui ne peuvent pas servir de seuil fiable.
     if type(valeur) not in (int, float):
         return False
     try:
@@ -35,12 +37,15 @@ def _nombre_fini(valeur: Any) -> bool:
 
 
 def _signature(valeur: Any) -> str:
+    # L'ordre des clés JSON ne doit pas faire paraître deux objets différents.
     return json.dumps(valeur, sort_keys=True, ensure_ascii=False)
 
 
 def verifier_coherence(base: Any) -> list[str]:
     """Retourne les incohérences structurelles et référentielles détectées."""
     erreurs = []
+    # Vérifier les listes de vocabulaire d'abord: les références ultérieures
+    # s'appuient sur ces ensembles.
     if not isinstance(base, dict):
         return ["La racine de la base doit être un objet JSON."]
 
@@ -57,6 +62,8 @@ def verifier_coherence(base: Any) -> list[str]:
             else:
                 symptomes.add(symptome)
 
+    # Chaque maladie doit avoir un identifiant unique et ne référencer que des
+    # symptômes connus; les répétitions au sein d'une maladie sont signalées.
     maladies_source = base.get("maladies")
     maladies = set()
     if not isinstance(maladies_source, list):
@@ -96,6 +103,8 @@ def verifier_coherence(base: Any) -> list[str]:
                 else:
                     symptomes_maladie_vus.add(symptome)
 
+    # Rassembler les règles ordinaires et les règles de profil pour leur
+    # appliquer les mêmes contrôles de structure.
     regles = []
     for section in ("regles", "regles_profil"):
         if section not in base and section == "regles_profil":
@@ -108,6 +117,7 @@ def verifier_coherence(base: Any) -> list[str]:
             continue
         regles.extend((section, index, regle) for index, regle in enumerate(regles_source))
 
+    # Les prémisses de type "alerte" ne sont valides que si une règle la produit.
     alertes = {
         regle.get("alors", {}).get("valeur")
         for _, _, regle in regles
@@ -117,6 +127,7 @@ def verifier_coherence(base: Any) -> list[str]:
         and _texte_non_vide(regle["alors"].get("valeur"))
     }
 
+    # Vérifier chaque règle après avoir construit les vocabulaires de référence.
     regles_vues = set()
     for section, index, regle in regles:
         chemin = f"{section}[{index}]"
@@ -124,6 +135,8 @@ def verifier_coherence(base: Any) -> list[str]:
             erreurs.append(f"{chemin} doit être un objet.")
             continue
 
+        # Une règle doit avoir au moins une prémisse; chaque condition est ensuite
+        # vérifiée selon son type (symptôme, maladie, alerte ou valeur numérique).
         conditions = regle.get("si")
         if not isinstance(conditions, list) or not conditions:
             erreurs.append(f"{chemin}.si doit être une liste non vide.")
@@ -189,6 +202,7 @@ def verifier_coherence(base: Any) -> list[str]:
             conditions_vues.add(signature)
             signatures_conditions.append(signature)
 
+        # La conclusion doit être une maladie connue ou une alerte non vide.
         conclusion = regle.get("alors")
         if not isinstance(conclusion, dict):
             erreurs.append(f"{chemin}.alors doit être un objet.")
@@ -211,6 +225,8 @@ def verifier_coherence(base: Any) -> list[str]:
                 f"{chemin}.alors.type doit être 'maladie' ou 'alerte'."
             )
 
+        # Comparer la signature des prémisses et de la conclusion pour détecter
+        # les règles exactement répétées, quel que soit l'ordre des prémisses.
         signature_regle = (
             tuple(sorted(signatures_conditions)),
             _signature(conclusion),
@@ -219,6 +235,8 @@ def verifier_coherence(base: Any) -> list[str]:
             erreurs.append(f"{chemin} duplique une règle déjà déclarée.")
         regles_vues.add(signature_regle)
 
+    # La liste d'urgence est contrôlée séparément car son déclenchement ne dépend
+    # pas d'une règle de production.
     urgences = base.get("urgence")
     if not isinstance(urgences, list):
         erreurs.append("'urgence' doit être une liste.")
@@ -239,6 +257,8 @@ def charger_base_coherente(chemin: Path) -> dict[str, Any]:
     with chemin.open(encoding="utf-8") as fichier:
         base = json.load(fichier)
 
+    # Lever une erreur au chargement empêche les moteurs d'utiliser une base
+    # partiellement valide et rend toutes les incohérences visibles ensemble.
     erreurs = verifier_coherence(base)
     if erreurs:
         details = "\n".join(f"- {erreur}" for erreur in erreurs)
@@ -249,6 +269,7 @@ def charger_base_coherente(chemin: Path) -> dict[str, Any]:
 
 
 def main() -> None:
+    # Ce point d'entrée permet de vérifier Q3 sans lancer de moteur d'inférence.
     chemin = Path(__file__).parent / "data" / "medical_knowledge.json"
     try:
         charger_base_coherente(chemin)

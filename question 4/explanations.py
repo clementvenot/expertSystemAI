@@ -30,9 +30,13 @@ def ajouter_trace(
     paquet: str | None = None,
     conflit: list[dict[str, Any]] | None = None,
 ) -> None:
+    # Les moteurs peuvent désactiver la traçabilité en passant None; cela évite
+    # de construire des explications lorsqu'elles ne sont pas demandées.
     if traces is None:
         return
 
+    # Copier les faits empêche que les modifications ultérieures du moteur
+    # altèrent rétroactivement une explication déjà enregistrée.
     trace = {
         "regle_id": regle["id"],
         "explication": regle["explication"],
@@ -54,6 +58,8 @@ def ajouter_trace_urgence(
     patient: str,
     symptomes_urgents: set[str],
 ) -> None:
+    # Une urgence provient de la liste dédiée, pas d'une règle de maladie;
+    # elle reçoit donc une explication explicite de vérification directe.
     for symptome in sorted(symptomes_urgents):
         traces.append(
             {
@@ -82,6 +88,7 @@ def _libelle_fait(
     fait: dict[str, Any],
     noms_maladies: dict[str, str],
 ) -> str:
+    # Remplacer les identifiants techniques par des libellés compréhensibles.
     type_fait = fait.get("type", "fait")
     valeur = fait.get("valeur", "?")
     if type_fait == "maladie":
@@ -93,6 +100,7 @@ def _libelle_fait(
 
 
 def _libelle_condition(condition: dict[str, Any]) -> str:
+    # Formater notamment les comparaisons numériques avec leurs unités.
     type_fait = condition.get("type", "fait")
     valeur = condition.get("valeur", "?")
     libelle = LIBELLES_TYPES.get(type_fait, type_fait)
@@ -116,6 +124,8 @@ def _correspond(
     condition: dict[str, Any],
     variables: dict[str, Any],
 ) -> bool:
+    # Réutiliser la logique d'unification pour expliquer quelles prémisses
+    # manquent; les variables imposent toujours la cohérence du patient.
     for cle, valeur in condition.items():
         valeur_fait = fait.get(cle)
         if isinstance(valeur, str) and valeur.startswith("$"):
@@ -143,6 +153,8 @@ def _premisses_manquantes(
     for condition in regle["si"]:
         condition_trouvee = False
         for fait in faits:
+            # Une tentative infructueuse ne doit pas laisser de variable liée
+            # pour le fait suivant.
             variables_essai = variables.copy()
             if _correspond(fait, condition, variables_essai):
                 variables = variables_essai
@@ -158,6 +170,8 @@ def afficher_premisses_manquantes(
     faits: list[dict[str, Any]],
     noms_maladies: dict[str, str],
 ) -> None:
+    # Ce diagnostic est limité aux règles maladie: l'absence de conclusion
+    # n'indique pas que la maladie est impossible.
     regles_maladie = [
         regle
         for regle in regles
@@ -191,12 +205,14 @@ def afficher_traces(
     for trace in traces:
         conclusion = _libelle_fait(trace["conclusion"], noms_maladies)
         if mode == "abrege":
+            # Le mode abrégé garde la règle et sa raison, sans détailler chaque fait.
             print(
                 f"- {trace['regle_id']} : {trace['explication']} "
                 f"Conclusion : {conclusion}."
             )
             continue
 
+        # Le mode détaillé expose le contexte complet de la déduction.
         print(f"\nRègle {trace['regle_id']} ({trace['strategie']})")
         if "paquet" in trace:
             print(f"Paquet : {trace['paquet']}.")
@@ -226,12 +242,14 @@ def demander_explications(
     resultats_maladies: set[str],
     noms_maladies: dict[str, str],
 ) -> None:
+    # En l'absence de maladie, expliquer aussi les prémisses manquantes.
     if not resultats_maladies:
         afficher_premisses_manquantes(regles, faits, noms_maladies)
 
     if not traces:
         return
 
+    # Ne poursuivre que sur une réponse reconnue afin d'éviter une sortie ambiguë.
     while True:
         choix = input(
             "Afficher les explications ? "

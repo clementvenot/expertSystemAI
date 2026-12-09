@@ -1,6 +1,5 @@
 {
   "domaine": "medecine_generale",
-  "avertissement": "Base pedagogique simplifiee : ces regles donnent des pistes possibles et ne constituent pas un diagnostic medical.",
   "symptomes": [
     "fievre",
     "toux",
@@ -246,7 +245,7 @@
         "valeur": "rhume"
       },
       "id": "maladie_rhume_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Rhume » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Rhume »."
     },
     {
       "si": [
@@ -272,7 +271,7 @@
         "valeur": "grippe"
       },
       "id": "maladie_grippe_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Grippe » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Grippe »."
     },
     {
       "si": [
@@ -293,7 +292,7 @@
         "valeur": "angine"
       },
       "id": "maladie_angine_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Angine » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Angine »."
     },
     {
       "si": [
@@ -314,7 +313,7 @@
         "valeur": "bronchite"
       },
       "id": "maladie_bronchite_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Bronchite » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Bronchite »."
     },
     {
       "si": [
@@ -335,7 +334,7 @@
         "valeur": "sinusite"
       },
       "id": "maladie_sinusite_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Sinusite » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Sinusite »."
     },
     {
       "si": [
@@ -351,7 +350,7 @@
         "valeur": "otite"
       },
       "id": "maladie_otite_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Otite » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Otite »."
     },
     {
       "si": [
@@ -372,7 +371,7 @@
         "valeur": "gastro_enterite"
       },
       "id": "maladie_gastro_enterite_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Gastro-enterite » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Gastro-enterite »."
     },
     {
       "si": [
@@ -393,7 +392,7 @@
         "valeur": "infection_urinaire"
       },
       "id": "maladie_infection_urinaire_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Infection urinaire » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Infection urinaire »."
     },
     {
       "si": [
@@ -419,7 +418,7 @@
         "valeur": "allergie"
       },
       "id": "maladie_allergie_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Allergie » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Allergie »."
     },
     {
       "si": [
@@ -445,7 +444,7 @@
         "valeur": "migraine"
       },
       "id": "maladie_migraine_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Migraine possible » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Migraine possible »."
     },
     {
       "si": [
@@ -476,7 +475,7 @@
         "valeur": "migraine"
       },
       "id": "maladie_migraine_2",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Migraine possible » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Migraine possible »."
     },
     {
       "si": [
@@ -502,7 +501,7 @@
         "valeur": "deshydratation"
       },
       "id": "maladie_deshydratation_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Signes compatibles avec une deshydratation » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Signes compatibles avec une deshydratation »."
     },
     {
       "si": [
@@ -533,7 +532,7 @@
         "valeur": "deshydratation"
       },
       "id": "maladie_deshydratation_2",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Signes compatibles avec une deshydratation » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Signes compatibles avec une deshydratation »."
     },
     {
       "si": [
@@ -554,7 +553,7 @@
         "valeur": "reflux_gastro_oesophagien"
       },
       "id": "maladie_reflux_gastro_oesophagien_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Reflux gastro-oesophagien possible » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Reflux gastro-oesophagien possible »."
     },
     {
       "si": [
@@ -580,7 +579,7 @@
         "valeur": "reflux_gastro_oesophagien"
       },
       "id": "maladie_reflux_gastro_oesophagien_2",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Reflux gastro-oesophagien possible » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Reflux gastro-oesophagien possible »."
     },
     {
       "si": [
@@ -601,7 +600,7 @@
         "valeur": "conjonctivite"
       },
       "id": "maladie_conjonctivite_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Conjonctivite possible » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Conjonctivite possible »."
     },
     {
       "si": [
@@ -632,7 +631,7 @@
         "valeur": "conjonctivite"
       },
       "id": "maladie_conjonctivite_2",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Conjonctivite possible » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Conjonctivite possible »."
     },
     {
       "si": [
@@ -653,7 +652,7 @@
         "valeur": "constipation"
       },
       "id": "maladie_constipation_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Constipation possible » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Constipation possible »."
     },
     {
       "si": [
@@ -684,7 +683,7 @@
         "valeur": "constipation"
       },
       "id": "maladie_constipation_2",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Constipation possible » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Constipation possible »."
     },
     {
       "si": [
@@ -705,7 +704,7 @@
         "valeur": "dermatite_contact"
       },
       "id": "maladie_dermatite_contact_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Dermatite de contact possible » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Dermatite de contact possible »."
     },
     {
       "si": [
@@ -736,7 +735,7 @@
         "valeur": "dermatite_contact"
       },
       "id": "maladie_dermatite_contact_2",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Dermatite de contact possible » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Dermatite de contact possible »."
     },
     {
       "si": [
@@ -757,7 +756,7 @@
         "valeur": "lombalgie"
       },
       "id": "maladie_lombalgie_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Lombalgie possible » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Lombalgie possible »."
     },
     {
       "si": [
@@ -783,7 +782,7 @@
         "valeur": "lombalgie"
       },
       "id": "maladie_lombalgie_2",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Lombalgie possible » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Lombalgie possible »."
     },
     {
       "si": [
@@ -809,7 +808,7 @@
         "valeur": "laryngite"
       },
       "id": "maladie_laryngite_1",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Laryngite possible » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Laryngite possible »."
     },
     {
       "si": [
@@ -835,7 +834,7 @@
         "valeur": "laryngite"
       },
       "id": "maladie_laryngite_2",
-      "explication": "Dans cette base pédagogique, cette combinaison est associée à la piste « Laryngite possible » ; elle ne constitue pas un diagnostic."
+      "explication": "Cette combinaison de prémisses conduit à « Laryngite possible »."
     }
   ],
   "regles_profil": [
@@ -860,7 +859,7 @@
         "valeur": "fievre_importante"
       },
       "id": "alerte_fievre_importante_1",
-      "explication": "Dans cette base pédagogique, ces conditions déclenchent l'alerte « fievre importante »."
+      "explication": "Ces conditions conduisent à l'alerte « fievre importante »."
     },
     {
       "si": [
@@ -883,7 +882,7 @@
         "valeur": "temperature_tres_elevee"
       },
       "id": "alerte_temperature_tres_elevee_1",
-      "explication": "Dans cette base pédagogique, ces conditions déclenchent l'alerte « temperature tres elevee »."
+      "explication": "Ces conditions conduisent à l'alerte « temperature tres elevee »."
     },
     {
       "si": [
@@ -913,7 +912,7 @@
         "valeur": "fievre_persistante"
       },
       "id": "alerte_fievre_persistante_1",
-      "explication": "Dans cette base pédagogique, ces conditions déclenchent l'alerte « fievre persistante »."
+      "explication": "Ces conditions conduisent à l'alerte « fievre persistante »."
     },
     {
       "si": [
@@ -943,7 +942,7 @@
         "valeur": "fievre_profil_age"
       },
       "id": "alerte_fievre_profil_age_1",
-      "explication": "Dans cette base pédagogique, ces conditions déclenchent l'alerte « fievre profil age »."
+      "explication": "Ces conditions conduisent à l'alerte « fievre profil age »."
     }
   ],
   "urgence": [

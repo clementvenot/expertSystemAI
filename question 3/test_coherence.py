@@ -12,9 +12,7 @@ from coherence import (
     verifier_coherence,
 )
 
-
 CHEMIN_BASE = Path(__file__).parent / "data" / "medical_knowledge.json"
-
 
 class TestCoherence(unittest.TestCase):
     def setUp(self):

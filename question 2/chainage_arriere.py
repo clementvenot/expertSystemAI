@@ -198,12 +198,12 @@ def chainage_arriere(
             choisie["ordres"],
             choisie["recence_conclusion"],
         )
-
+    # Chaque objectif est prouvé indépendamment; les faits déduits sont cumulés.
     for objectif in objectifs:
-        preuve = prouver(
+        preuve = prouver( 
             objectif,
             {},
-            set(),
+            set(), 
             faits_disponibles,
             ordre_faits,
         )

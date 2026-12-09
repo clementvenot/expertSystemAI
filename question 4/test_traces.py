@@ -130,7 +130,7 @@ class TestTraces(unittest.TestCase):
             afficher_traces(traces, "abrege", self.noms_maladies)
 
         self.assertIn("maladie_grippe_1", sortie.getvalue())
-        self.assertIn("cette combinaison est associée", sortie.getvalue())
+        self.assertIn("Cette combinaison de prémisses", sortie.getvalue())
 
     def test_absence_de_diagnostic_affiche_les_premisses_manquantes(self):
         # Avec un seul symptôme, aucune règle maladie complète ne doit conclure.
